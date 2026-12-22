@@ -1,0 +1,21 @@
+import { Home, CalendarDays, Atom, Users, UserRound } from 'lucide-react';
+
+export const tabs = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'routine', label: 'Routine', icon: CalendarDays },
+  { id: 'chemistry', label: 'Chemistry', icon: Atom },
+  { id: 'batch', label: 'Batch', icon: Users },
+  { id: 'profile', label: 'Profile', icon: UserRound },
+] as const;
+export type Tab = (typeof tabs)[number]['id'];
+
+export const Nav = ({ current }: { current: Tab }) => (
+  <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-accent/15 bg-raised/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur md:inset-y-0 md:right-auto md:flex md:w-28 md:flex-col md:justify-center md:gap-2 md:border-r md:border-t-0">
+    {tabs.map(({ id, label, icon: Icon }) => (
+      <a key={id} href={`#${id}`} aria-current={id === current ? 'page' : undefined}
+        className={`my-2 flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition ${id === current ? 'bg-accent/15 text-accent' : 'text-muted'}`}>
+        <Icon size={21} aria-hidden />{label}
+      </a>
+    ))}
+  </nav>
+);

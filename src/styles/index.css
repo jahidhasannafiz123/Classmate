@@ -1,0 +1,9 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root{color-scheme:dark;--bg:8 13 26;--surface:16 26 46;--raised:21 28 44;--ink:245 248 252;--muted:157 174 199;--accent:54 217 245}
+:root[data-theme=light]{color-scheme:light;--bg:241 246 251;--surface:255 255 255;--raised:229 238 247;--ink:8 13 26;--muted:76 92 117;--accent:0 112 138}
+body{@apply bg-bg font-sans text-ink antialiased;
+  background-image:linear-gradient(rgb(var(--accent)/.045) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--accent)/.045) 1px,transparent 1px);background-size:44px 44px}
+:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:3px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.orbit{transform-origin:center;animation:orbit 40s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
