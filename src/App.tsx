@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Nav, tabs, type Tab } from './components/layout/Nav';
+import Chemistry from './pages/Chemistry';
 import Home from './pages/Home';
 import Routine from './pages/Routine';
-import { Chemistry, Batch, Profile } from './pages/Sections';
+import { Batch, Profile } from './pages/Sections';
 
 const pages = { home: Home, routine: Routine, chemistry: Chemistry, batch: Batch, profile: Profile };
 const read = (): Tab => tabs.find(t => '#' + t.id === location.hash)?.id ?? 'home';

@@ -1,11 +1,11 @@
-import { Atom, Users, Moon, Sun } from 'lucide-react';
+import { Users, Moon, Sun } from 'lucide-react';
 import { Button, Card, EmptyState } from '../components/ui';
+import Account from '../components/Account';
 import Backup from '../components/Backup';
 import { useTheme } from '../hooks/useTheme';
 
 const Title = ({ children }: { children: string }) => <h1 className="text-3xl font-extrabold tracking-tight">{children}</h1>;
 
-export const Chemistry = () => <><Title>Chemistry</Title><EmptyState icon={Atom} title="Periodic table coming" text="All 118 elements arrive in Stage 5." /></>;
 export const Batch = () => <><Title>Batch</Title><EmptyState icon={Users} title="No batch data" text="Announcements and routine approvals arrive in Stage 6." /></>;
 
 export function Profile() {
@@ -20,5 +20,6 @@ export function Profile() {
         ))}
       </div>
     </Card>
+    <Account />
     <Backup /></>);
 }

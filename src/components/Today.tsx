@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Button, Card } from './ui';
 import { DAYS, emptyRoutine, parseRoutine, type Slot } from '../data/routine';
+import { holidayOn, usePublishedHolidays } from '../data/holidays';
+import { loadShared } from '../data/cloud';
 import { loadMarks, saveMarks } from '../data/attendance';
 
 const dhakaNow = () => {
@@ -13,19 +15,21 @@ const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 export default function Today() {
   const [routine, setRoutine] = useState(emptyRoutine);
   const [now, setNow] = useState(dhakaNow);
+  const { list: holidays } = usePublishedHolidays();
   const [picked, setPicked] = useState('');
   const [marks, setMarks] = useState(loadMarks);
   const [error, setError] = useState('');
   const [closed, setClosed] = useState(() => { try { return sessionStorage.getItem('cm-spot') ?? ''; } catch { return ''; } });
 
   useEffect(() => {
-    fetch('./routine.json').then(r => r.json()).then(j => { const r = parseRoutine(j); if (r) setRoutine(r); }).catch(() => setError('Could not load the routine.'));
+    loadShared('routine').then(j => { const r = parseRoutine(j); if (r) setRoutine(r); }).catch(() => setError('Could not load the routine.'));
     const id = setInterval(() => setNow(dhakaNow()), 15000);
     return () => clearInterval(id);
   }, []);
 
-  const slotsOn = (date: string) => (weekday(date) ? routine.days[weekday(date)] : [])
+  const slotsOn = (date: string) => (weekday(date) && !holidayOn(holidays, date) ? routine.days[weekday(date)] : [])
     .map((s, i) => ({ ...s, i })).filter(s => s.subject && s.start && s.end).sort((a, b) => a.start.localeCompare(b.start));
+  const holiday = holidayOn(holidays, now.date);
   const todays = slotsOn(now.date);
   const live = todays.find(s => s.start <= now.time && now.time < s.end);
   const next = todays.find(s => s.start > now.time);
@@ -57,7 +61,7 @@ export default function Today() {
         <Button autoFocus className="relative" onClick={dismiss}>Go to dashboard</Button>
       </div>)}
     <Card>
-      <p className="text-sm font-semibold text-accent">{live ? `Live now, ${left(live.end)} left` : next ? `Next class in ${left(next.start)}` : todays.length ? 'Classes finished for today' : 'No classes today'}</p>
+      <p className="text-sm font-semibold text-accent">{live ? `Live now, ${left(live.end)} left` : next ? `Next class in ${left(next.start)}` : holiday ? `Today is the ${holiday} holiday, so no classes` : !weekday(now.date) ? 'Weekend, no classes' : todays.length ? 'Classes finished for today' : 'No classes today'}</p>
       {(live ?? next) && <><h2 className="text-2xl font-extrabold">{(live ?? next)!.subject}</h2><p className="text-sm text-muted">{info((live ?? next)!)}</p></>}
     </Card>
     <Card>
