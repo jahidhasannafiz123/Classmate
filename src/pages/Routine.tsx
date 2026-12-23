@@ -69,6 +69,11 @@ export default function Routine() {
           <legend className="mb-3 font-bold">Class {i + 1}</legend>
           {(['subject', 'teacher', 'room'] as const).map(k => <input key={k} aria-label={k} placeholder={k === 'room' ? 'Room (optional)' : k[0].toUpperCase() + k.slice(1)} value={s[k]} onChange={e => change(i, k, e.target.value)} className={`${input} col-span-2`} />)}
           {(['start', 'end'] as const).map(k => <label key={k} className="text-sm text-muted">{k === 'start' ? 'Starts' : 'Ends'}<input type="time" value={s[k]} onChange={e => change(i, k, e.target.value)} className={`${input} text-ink`} /></label>)}
+          <Button variant="danger" className="col-span-2" onClick={() => {
+            if (confirm('Empty this class?')) save({ ...data, days: { ...data.days,
+              [day]: data.days[day].map((x, j) => j === i
+                ? { subject: '', teacher: '', room: '', start: '', end: '' } : x) } });
+          }}>Empty this class</Button>
         </fieldset>) : s.subject ? (<>
           <p className="text-sm font-semibold text-accent">{time(s.start)} to {time(s.end)}</p>
           <h2 className="text-xl font-extrabold">{s.subject}</h2>

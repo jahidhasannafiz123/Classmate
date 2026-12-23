@@ -1,8 +1,8 @@
 import { doc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { db } from './cloud';
 
-export function watch(name: 'routine' | 'holidays' | 'notices', cb: (data: any) => void) {
-  const file = () => { if (name !== 'notices') fetch(`./${name}.json`).then(r => r.json()).then(cb).catch(() => {}); };
+export function watch(name: 'routine' | 'holidays' | 'notices' | 'assignments' | 'exams', cb: (data: any) => void) {
+  const file = () => { if (name !== 'routine' && name !== 'holidays') cb([]); else fetch(`./${name}.json`).then(r => r.json()).then(cb).catch(() => {}); };
   if (!db) { file(); return () => {}; }
   return onSnapshot(doc(db, 'shared', name), s => s.exists() ? cb(name === 'routine' ? s.data() : s.data().list) : file(), file);
 }

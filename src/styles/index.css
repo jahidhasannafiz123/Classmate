@@ -12,3 +12,5 @@ body{@apply bg-bg font-sans text-ink antialiased;
 @keyframes drift{50%{transform:translate3d(60px,40px,0) scale(1.15)}}
 .drift{animation:drift 24s ease-in-out infinite}
 section{backdrop-filter:blur(12px)}
+@keyframes glow{50%{box-shadow:0 0 34px -4px var(--glow)}}
+.glow{animation:glow 3s ease-in-out infinite;box-shadow:0 0 12px -6px var(--glow);transition:border-color .6s,background .6s}

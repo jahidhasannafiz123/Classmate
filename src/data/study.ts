@@ -15,3 +15,5 @@ export function streak(log: Log) {
   while (log[dayKey(i)]?.length) { n++; i++; }
   return n;
 }
+export const loadXp = (): { xp: number; correct: number } => { try { return JSON.parse(localStorage.getItem('cm-xp') ?? '') ?? { xp: 0, correct: 0 }; } catch { return { xp: 0, correct: 0 }; } };
+export const addXp = (points = 10) => { const v = loadXp(); try { localStorage.setItem('cm-xp', JSON.stringify({ xp: v.xp + points, correct: v.correct + 1 })); } catch { /* storage unavailable */ } };

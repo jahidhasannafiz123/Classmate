@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Button, Card } from './ui';
 import Quiz from './Quiz';
 import { useDeck } from '../data/deck';
+import { addXp } from '../data/study';
 import { WORDS } from '../data/words';
 import { ELEMENTS } from '../data/elements';
-const CARDS = [['Aldol condensation', 'Carbonyl compounds with α-H and base give β-hydroxy carbonyls, then enones'], ['Cannizzaro reaction', 'Aldehydes without α-H and strong base give an alcohol and a carboxylate'], ['Friedel–Crafts acylation', 'Arene + acyl chloride with AlCl₃ gives an aryl ketone'], ['Wittig reaction', 'Carbonyl + phosphorus ylide gives an alkene'], ['Nernst equation', 'E = E° − (RT/nF) ln Q'], ['Arrhenius equation', 'k = A e^(−Ea/RT)'], ['Gibbs energy', 'ΔG = ΔH − TΔS'], ['Lewis acid', 'Electron pair acceptor'], ['Chelate', 'Complex with a ring formed by a multidentate ligand']];
 const STEM = ['meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec'];
 const chain = (n: number) => n === 0 ? '' : 'CH3' + 'CH2'.repeat(n - 1);
 const sub = (f: string) => f.replace(/(?<=[A-Za-z)])\d+/g, d => [...d].map(x => '₀₁₂₃₄₅₆₇₈₉'[+x]).join(''));
@@ -18,17 +18,6 @@ const IUPAC = STEM.flatMap((stem, i) => {
   });
 });
 
-export function Flashcards() {
-  const [deck, setDeck] = useState(CARDS);
-  const [flip, setFlip] = useState(false);
-  const next = (know: boolean) => { setFlip(false); setDeck(know ? deck.slice(1) : [...deck.slice(1), deck[0]]); };
-  if (!deck.length) return <Card><p className="mb-3 font-bold">Deck complete.</p><Button onClick={() => setDeck(CARDS)}>Start again</Button></Card>;
-  return (<Card><h2 className="mb-3 font-bold">Flashcards, {deck.length} left</h2>
-    <button onClick={() => setFlip(!flip)} className="block h-44 w-full [perspective:800px]">
-      <span className={`relative block h-full transition-transform duration-500 [transform-style:preserve-3d] ${flip ? '[transform:rotateY(180deg)]' : ''}`}>
-        {[0, 1].map(s => <span key={s} aria-hidden={flip !== Boolean(s)} className={`absolute inset-0 flex items-center justify-center rounded-2xl bg-raised p-4 text-lg font-bold [backface-visibility:hidden] ${s ? '[transform:rotateY(180deg)]' : ''}`}>{deck[0][s]}</span>)}</span></button>
-    <div className="mt-3 flex gap-2"><Button onClick={() => next(true)}>Know it</Button><Button variant="secondary" onClick={() => next(false)}>Review again</Button></div></Card>);
-}
 export const IupacGame = () => <Quiz title="IUPAC naming" items={IUPAC} />;
 const random = () => ELEMENTS[Math.floor(Math.random() * 54)];
 export function ElementGame() {
@@ -41,7 +30,7 @@ export function ElementGame() {
   const again = (m: string) => { setMsg(m); setE(random()); setClues(1); setText(''); };
   return (<Card><h2 className="font-bold">Guess the element, streak {score}</h2>{hints.slice(0, clues).map(h => <p key={h} className="mt-1">{h}</p>)}
     <input aria-label="Your guess" placeholder="Name or symbol" value={text} onChange={x => setText(x.target.value)} className="my-3 min-h-11 w-full rounded-xl bg-raised px-3" />
-    <div className="flex flex-wrap gap-2"><Button disabled={!text.trim()} onClick={() => { const t = text.trim().toLowerCase(); if (t === e.name.toLowerCase() || t === e.symbol.toLowerCase()) { setScore(score + 1); again(`Correct: ${e.name}.`); } else setMsg('Not this one. Try again.'); }}>Guess</Button>
+    <div className="flex flex-wrap gap-2"><Button disabled={!text.trim()} onClick={() => { const t = text.trim().toLowerCase(); if (t === e.name.toLowerCase() || t === e.symbol.toLowerCase()) { addXp(); setScore(score + 1); again(`Correct: ${e.name}.`); } else setMsg('Not this one. Try again.'); }}>Guess</Button>
       <Button variant="secondary" disabled={clues === 4} onClick={() => setClues(clues + 1)}>Next clue</Button>
       <Button variant="secondary" onClick={() => { setScore(0); again(`It was ${e.name}.`); }}>Reveal</Button></div>
     <p role="status" className="mt-2 text-sm">{msg}</p></Card>);
@@ -52,9 +41,10 @@ export function Scramble() {
   const [word, clue] = WORDS[index];
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
+  const [used, setUsed] = useState(-1);
   const mixed = [...word].sort((a, b) => ((a.charCodeAt(0) * 37) % 11) - ((b.charCodeAt(0) * 37) % 11)).join(' ');
   return (<Card><h2 className="font-bold">Word puzzle</h2><p className="text-sm text-muted">{left} of {WORDS.length} left</p><p className="my-2 text-2xl font-extrabold tracking-widest">{mixed}</p><p>{clue}</p>
     <input aria-label="Answer" value={text} onChange={e => setText(e.target.value)} className="my-3 min-h-11 w-full rounded-xl bg-raised px-3" />
-    <div className="flex gap-2"><Button onClick={() => setMsg(text.trim().toUpperCase() === word ? 'Correct!' : 'Not yet.')}>Check</Button><Button variant="secondary" onClick={() => setMsg(`Answer: ${word}`)}>Reveal</Button><Button variant="secondary" onClick={() => { next(); setText(''); setMsg(''); }}>Next</Button></div>
+    <div className="flex gap-2"><Button onClick={() => { const ok = text.trim().toUpperCase() === word; if (ok && used !== index) { addXp(); setUsed(index); } setMsg(ok ? 'Correct!' : 'Not yet.'); }}>Check</Button><Button variant="secondary" onClick={() => { setUsed(index); setMsg(`Answer: ${word}`); }}>Reveal</Button><Button variant="secondary" onClick={() => { next(); setText(''); setMsg(''); }}>Next</Button></div>
     <p role="status" className="mt-2">{msg}</p></Card>);
 }

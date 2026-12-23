@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Card } from './ui';
 import Attendance from './Attendance';
+import AfterClass from './AfterClass';
 import { DAYS, emptyRoutine, parseRoutine, type Slot } from '../data/routine';
 import { holidayOn, usePublishedHolidays } from '../data/holidays';
 import { watch } from '../data/live';
@@ -37,6 +38,7 @@ export default function Today() {
   const key = live ? `${now.date}#${live.i}` : '';
   const left = (t: string) => { const m = mins(t) - mins(now.time); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
   const info = (s: Slot) => `${s.teacher}${s.room && `, room ${s.room}`}, ${s.start} to ${s.end}`;
+  const tone = live ? '#37C98B' : next ? (mins(next.start) - mins(now.time) <= 30 ? '#F5B94C' : '#36D9F5') : '#8b7cf6';
   const dismiss = () => { setClosed(key); try { sessionStorage.setItem('cm-spot', key); } catch { /* stays closed until reload */ } };
 
   const date = picked || now.date;
@@ -59,10 +61,11 @@ export default function Today() {
         {next && <p>Next: {next.subject} at {next.start}</p>}
         <Button autoFocus className="relative" onClick={dismiss}>Go to dashboard</Button>
       </div>)}
-    <Card>
-      <p className="text-sm font-semibold text-accent">{live ? `Live now, ${left(live.end)} left` : next ? `Next class in ${left(next.start)}` : holiday ? `Today is the ${holiday} holiday, so no classes` : !weekday(now.date) ? 'Weekend, no classes' : todays.length ? 'Classes finished for today' : 'No classes today'}</p>
-      {(live ?? next) && <><h2 className="text-2xl font-extrabold">{(live ?? next)!.subject}</h2><p className="text-sm text-muted">{info((live ?? next)!)}</p></>}
-    </Card>
+    <section className="glow rounded-3xl border-2 p-6" style={{ ['--glow' as string]: tone, borderColor: tone, background: `linear-gradient(135deg, ${tone}33, transparent)` }}>
+      <p className="text-base font-extrabold">{live ? `Live now, ${left(live.end)} left` : next ? `Next class in ${left(next.start)}` : holiday ? `Today is the ${holiday} holiday, so no classes` : !weekday(now.date) ? 'Weekend, no classes' : todays.length ? 'Classes finished for today' : 'No classes today'}</p>
+      {(live ?? next) && <><h2 className="my-1 break-words text-4xl font-extrabold">{(live ?? next)!.subject}</h2><p>{info((live ?? next)!)}</p></>}
+    </section>
+    {!live && !next && todays.length > 0 && <AfterClass key={now.date} date={now.date} classes={todays} marks={marks} onSave={m => { setMarks(m); setError(saveMarks(m) ? '' : 'This browser could not save your attendance.'); }} />}
     <Attendance marks={marks} list={list} date={date} today={now.date} onDate={setPicked} onMark={mark} error={error} />
   </>);
 }
