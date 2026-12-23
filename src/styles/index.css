@@ -7,3 +7,8 @@ body{@apply bg-bg font-sans text-ink antialiased;
 @keyframes orbit{to{transform:rotate(360deg)}}
 .orbit{transform-origin:center;animation:orbit 40s linear infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+.sheet{animation:sheet .25s ease-out}
+@keyframes drift{50%{transform:translate3d(60px,40px,0) scale(1.15)}}
+.drift{animation:drift 24s ease-in-out infinite}
+section{backdrop-filter:blur(12px)}

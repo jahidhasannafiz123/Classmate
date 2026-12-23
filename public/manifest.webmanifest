@@ -1,2 +1,1 @@
-{"name":"ClassMate","short_name":"ClassMate","description":"Your Academic Universe.","start_url":"./","scope":"./","display":"standalone","background_color":"#080D1A","theme_color":"#080D1A",
-"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name": "ClassMate Ionic 144", "short_name": "Ionic 144", "description": "Your Academic Universe.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#080D1A", "theme_color": "#080D1A", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
